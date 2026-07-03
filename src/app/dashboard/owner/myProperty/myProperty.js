@@ -3,6 +3,7 @@ import Image from 'next/image';
 import React, { useEffect, useState } from 'react';
 import { HiPencilSquare, HiTrash, HiHome, HiMapPin, HiCurrencyDollar, HiClock, HiSquare3Stack3D, HiDocumentText, HiPhoto } from 'react-icons/hi2';
 import { FaBed, FaBath } from 'react-icons/fa';
+import { toast } from 'react-hot-toast';
 
 export default function MyPropertiesPage({ properties: initialProperties }) {
   // 🔄 প্রপস থেকে আসা ডাটাকে লোকাল স্টেটে রাখা হয়েছে যেন UI আপডেট হয়
@@ -67,6 +68,7 @@ export default function MyPropertiesPage({ properties: initialProperties }) {
   const handleFormSubmit = async (e) => {
     e.preventDefault();
     setIsSaving(true);
+    const toastId = toast.loading("Saving changes...");
 
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/dashboard/owner/${editingId}`, {
@@ -77,17 +79,17 @@ export default function MyPropertiesPage({ properties: initialProperties }) {
       const data = await response.json();
 
       if (data.modifiedCount > 0) {
-        alert("Property updated successfully!");
+        toast.success("Property updated successfully!", { id: toastId });
         const updatedList = properties.map(item => item._id === editingId ? { ...item, ...formData } : item);
         setProperties(updatedList);
         setIsEditModalOpen(false);
       } else {
-        alert("No changes were made.");
+        toast.error("No changes were made.", { id: toastId });
         setIsEditModalOpen(false);
       }
     } catch (error) {
       console.error("Error updating property:", error);
-      alert("Something went wrong while updating!");
+      toast.error("Something went wrong while updating!", { id: toastId });
     } finally {
       setIsSaving(false);
     }
@@ -98,6 +100,7 @@ export default function MyPropertiesPage({ properties: initialProperties }) {
     const confirmDelete = window.confirm("Are you sure you want to delete this property?");
     if (!confirmDelete) return;
 
+    const toastId = toast.loading("Deleting property...");
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/dashboard/owner/${propertyId}`, {
         method: "DELETE",
@@ -105,15 +108,15 @@ export default function MyPropertiesPage({ properties: initialProperties }) {
       const data = await response.json();
 
       if (data.deletedCount > 0) {
-        alert("Property deleted successfully!");
+        toast.success("Property deleted successfully!", { id: toastId });
         const remaining = properties.filter((item) => item._id !== propertyId);
         setProperties(remaining);
       } else {
-        alert("Failed to delete the property.");
+        toast.error("Failed to delete the property.", { id: toastId });
       }
     } catch (error) {
       console.error("Error deleting property:", error);
-      alert("Something went wrong while deleting.");
+      toast.error("Something went wrong while deleting.", { id: toastId });
     }
   };
 

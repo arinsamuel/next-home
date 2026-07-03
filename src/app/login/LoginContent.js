@@ -7,6 +7,7 @@ import { Button } from "@heroui/react";
 import { HiEnvelope, HiLockClosed, HiEye, HiEyeSlash } from "react-icons/hi2";
 import { FcGoogle } from "react-icons/fc";
 import { authClient } from "@/lib/auth-client";
+import { toast } from "react-hot-toast";
 
 export default function LoginContent() {
     const { data: session } = authClient.useSession();
@@ -33,6 +34,7 @@ export default function LoginContent() {
     const handleLoginSubmit = async (e) => {
         e.preventDefault();
         setIsLoading(true);
+        const toastId = toast.loading("Verifying credentials...");
 
         try {
             console.log(`Executing secure sign-in via credentials. Chosen Role Strategy: ${selectedRole}`, formData);
@@ -45,10 +47,12 @@ export default function LoginContent() {
 
             if (error) {
                 console.error("Authentication rejected:", error.message);
+                toast.error(error.message || "Invalid credentials.", { id: toastId });
                 setIsLoading(false);
                 return;
             }
 
+            toast.success("Welcome back! Successful login.", { id: toastId });
             setTimeout(() => {
                 setIsLoading(false);
                 if (nextUrl) {
@@ -60,6 +64,7 @@ export default function LoginContent() {
 
         } catch (error) {
             console.error("Pipeline login runtime failure:", error);
+            toast.error(error.message || "An unexpected login error occurred.", { id: toastId });
             setIsLoading(false);
         }
     };

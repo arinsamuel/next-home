@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "react-hot-toast";
 
 // All Users Component
 export default function AllUsersPage({ allusers }) {
@@ -9,6 +10,7 @@ export default function AllUsersPage({ allusers }) {
 
   const handleRoleChange = async (id, newRole) => {
     setLoadingId(id); // লোডিং শুরু
+    const toastId = toast.loading(`Updating role to ${newRole}...`);
     
     try {
       // ব্যাকএন্ড এক্সপেস সার্ভারে PATCH রিকোয়েস্ট পাঠানো হচ্ছে
@@ -25,13 +27,13 @@ export default function AllUsersPage({ allusers }) {
       if (response.ok && data.success) {
         // ব্যাকএন্ডে সফল হলে ফ্রন্টএন্ডের স্টেট আপডেট হবে
         setUsers(users.map(u => u._id === id ? { ...u, role: newRole } : u));
-        alert(`Role updated to ${newRole} successfully in backend!`);
+        toast.success(`Role updated to ${newRole} successfully!`, { id: toastId });
       } else {
-        alert(data.message || "Failed to update role in database.");
+        toast.error(data.message || "Failed to update role in database.", { id: toastId });
       }
     } catch (error) {
       console.error("Frontend Error:", error);
-      alert("Something went wrong! Could not connect to backend.");
+      toast.error("Something went wrong! Could not connect to backend.", { id: toastId });
     } finally {
       setLoadingId(null); // লোডিং শেষ
     }

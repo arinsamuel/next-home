@@ -8,6 +8,7 @@ import {
   HiOutlineCalendar,
   HiArrowRight
 } from 'react-icons/hi2';
+import { toast } from 'react-hot-toast';
 
 function SuccessContent() {
   const router = useRouter();
@@ -35,6 +36,7 @@ function SuccessContent() {
 
   useEffect(() => {
     if (!sessionId) {
+      toast.error('Invalid or missing session id.');
       setError('Invalid or missing session id.');
       setLoading(false);
       return;
@@ -57,14 +59,17 @@ function SuccessContent() {
       .then((data) => {
         if (data.success) {
           console.log("Express Backend updated successfully:", data.message);
+          toast.success("🎉 Payment Successful! Booking Confirmed.");
           setLoading(false);
         } else {
+          toast.error(data.message || 'Something went wrong.');
           setError(data.message || 'Something went wrong.');
           setLoading(false);
         }
       })
       .catch((err) => {
         console.error("Error updating backend:", err);
+        toast.error(err.message || 'Server connection error.');
         setError(err.message || 'Server connection error.');
         setLoading(false);
       });

@@ -11,6 +11,7 @@ import Image from 'next/image';
 import { authClient } from '@/lib/auth-client';
 import { BookingData } from '@/lib/action/Booking';
 import { FavoriteProperty, UnfavoriteProperty } from '@/lib/action/favouriteProperty';
+import { toast } from 'react-hot-toast';
 
 
 export default function PropertyDetailsPage({ property }) {
@@ -71,7 +72,7 @@ export default function PropertyDetailsPage({ property }) {
                 setIsFavorite(false);
                 localStorage.removeItem(localStorageKey); 
 
-                alert("Removed from Favorites!");
+                toast.success("Removed from Favorites!");
             } else {
                 
                 const FavoritePayload = {
@@ -90,10 +91,11 @@ export default function PropertyDetailsPage({ property }) {
                 setIsFavorite(true);
                 localStorage.setItem(localStorageKey, "true"); 
 
-                alert("Added to Favorites successfully!");
+                toast.success("Added to Favorites successfully!");
             }
         } catch (error) {
             console.error("Error updating favorite status", error);
+            toast.error("Failed to update favorite status.");
         }
     };
 
@@ -129,13 +131,14 @@ export default function PropertyDetailsPage({ property }) {
 
             // cheek backend 
             if (payload?.message === "Already Booked" || payload?.status === 400 || payload?.data?.message === "Already Booked") {
-                alert("You have already booked this property!");
+                toast.error("You have already booked this property!");
                 setIsModalOpen(false); 
                 return; 
             }
 
             // if no condition match
             setIsModalOpen(false);
+            toast.loading("Initiating Stripe payment redirect...");
             document.getElementById('stripe-form').submit()
 
         } catch (error) {
@@ -145,9 +148,9 @@ export default function PropertyDetailsPage({ property }) {
             const serverMessage = error?.response?.data?.message || error?.message;
 
             if (serverMessage === "Already Booked" || error?.response?.status === 400) {
-                alert("You have already booked this property!");
+                toast.error("You have already booked this property!");
             } else {
-                alert("Something went wrong! Please try again.");
+                toast.error("Something went wrong! Please try again.");
             }
         }
     };

@@ -8,6 +8,7 @@ import { HiUser, HiEnvelope, HiLockClosed, HiPhoto, HiEye, HiEyeSlash, HiBriefca
 import { FcGoogle } from "react-icons/fc";
 import { authClient } from "@/lib/auth-client";
 import { Jolly_Lodger } from "next/font/google";
+import { toast } from "react-hot-toast";
 
 export default function RegisterPage() {
     const router = useRouter();
@@ -33,6 +34,7 @@ export default function RegisterPage() {
     const handleRegisterSubmit = async (e) => {
         e.preventDefault();
         setIsLoading(true);
+        const toastId = toast.loading("Creating account...");
 
         try {
             // Logs current synced data payload cleanly on console runtime
@@ -49,12 +51,13 @@ export default function RegisterPage() {
 
             if (error) {
                 console.error("Better-Auth core registration failed:", error.message);
-                alert(error.message)
+                toast.error(error.message || "Registration failed.", { id: toastId });
                 setIsLoading(false);
                 return;
             }
 
             console.log("Better-Auth Response Successful:", data);
+            toast.success("🎉 Account created successfully! Welcome to NextHome.", { id: toastId });
 
             // Smooth user redirection block upon absolute profile completion
             setTimeout(() => {
@@ -64,6 +67,7 @@ export default function RegisterPage() {
 
         } catch (error) {
             console.error("Pipeline registration runtime failure:", error);
+            toast.error("Pipeline registration failure.", { id: toastId });
             setIsLoading(false);
         }
     };

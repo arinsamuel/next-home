@@ -11,6 +11,7 @@ import {
 import { FaBed, FaBath } from "react-icons/fa";
 import { AddProperty } from "@/lib/action/allProperty";
 import Image from "next/image";
+import { toast } from "react-hot-toast";
 
 export default function AddPropertyPage() {
   const router = useRouter();
@@ -61,6 +62,7 @@ export default function AddPropertyPage() {
     if (!file) return;
 
     setIsImageUploading(true);
+    const toastId = toast.loading("Uploading property image to ImgBB...");
 
     const imgData = new FormData();
     imgData.append("image", file);
@@ -81,12 +83,13 @@ export default function AddPropertyPage() {
 
 
         setFormData((prev) => ({ ...prev, images: uploadedUrl }));
+        toast.success("Image uploaded successfully!", { id: toastId });
       } else {
-        alert("Image upload failed to ImgBB framework.");
+        toast.error("Image upload failed.", { id: toastId });
       }
     } catch (error) {
       console.error("ImgBB Connection Error:", error);
-      alert("Error uploading image. Check console.");
+      toast.error("Error uploading image. Check console.", { id: toastId });
     } finally {
       setIsImageUploading(false);
     }
@@ -95,11 +98,12 @@ export default function AddPropertyPage() {
   const handleFormSubmit = async (e) => {
     e.preventDefault();
     if (!formData.images) {
-      alert("Please wait until the property image is fully hosted on ImgBB.");
+      toast.error("Please wait until the property image is fully hosted on ImgBB.");
       return;
     }
 
     setIsLoading(true);
+    const toastId = toast.loading("Deploying listing to database...");
     try {
       console.log("Ready to push payload to backend DB:", formData);
 
@@ -127,10 +131,11 @@ export default function AddPropertyPage() {
       });
       
       setIsLoading(false);
-      alert("Property added successfully!");
+      toast.success("Property added successfully!", { id: toastId });
     } catch (error) {
       console.error(error);
       setIsLoading(false);
+      toast.error("Something went wrong while deploying property listing.", { id: toastId });
     }
   };
 
