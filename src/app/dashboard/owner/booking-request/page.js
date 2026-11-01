@@ -1,6 +1,6 @@
 'use client'; // Required if you are using Next.js App Router
-import Image from 'next/image';
 import React, { useState, useEffect } from 'react';
+import PropertyThumbnail from '@/components/shared/PropertyThumbnail';
 
 const BookingRequestPage = ({ ownerProperty, BookingData }) => {
     console.log(BookingData, "yooo");
@@ -58,7 +58,7 @@ const BookingRequestPage = ({ ownerProperty, BookingData }) => {
         <div className=" w-full  bg-gray-50 min-h-screen">
             <div className="mx-auto bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
                 {/* Header */}
-                <div className="px-6 py-5 border-b border-gray-100 bg-white">
+                <div className="px-4 sm:px-6 py-5 border-b border-gray-100 bg-white">
                     <h2 className="text-xl font-bold text-gray-800">Booking Requests</h2>
                     <p className="text-sm text-gray-500 mt-1">Manage and review incoming booking requests for your properties</p>
                 </div>
@@ -68,8 +68,8 @@ const BookingRequestPage = ({ ownerProperty, BookingData }) => {
                         <p className="text-gray-500 text-lg">No booking requests found for your properties.</p>
                     </div>
                 ) : (
-                    <div className="overflow-x-auto">
-                        <table className="w-full  text-left border-collapse">
+                    <div className="responsive-scrollbar overflow-x-auto" role="region" aria-label="Booking requests table" tabIndex={0}>
+                        <table className="w-full min-w-[900px] text-left border-collapse">
                             <thead>
                                 <tr className="bg-gray-50 border-b border-gray-100">
                                     <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Property</th>
@@ -90,12 +90,10 @@ const BookingRequestPage = ({ ownerProperty, BookingData }) => {
                                             {/* Property Column */}
                                             <td className="px-6 py-4 whitespace-nowrap">
                                                 <div className="flex items-center gap-3">
-                                                    <Image
-                                                        width={48}
-                                                        height={48}
-                                                        src={booking.propertyImage || "https://placehold.co/600x400"}
+                                                    <PropertyThumbnail
+                                                        src={booking.propertyImage}
                                                         alt={booking.propertyName || "Property Image"}
-                                                        className="w-12 h-12 rounded-lg object-cover border border-gray-100 flex-shrink-0"
+                                                        className="h-12 w-12 shrink-0 rounded-lg border border-gray-100"
                                                     />
                                                     {/* flex-col ensures Name and Location stay vertically stacked without overflowing */}
                                                     <div className="flex flex-col min-w-0">

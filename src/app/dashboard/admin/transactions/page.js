@@ -24,8 +24,48 @@ export default function TransactionsPage() {
   }, []);
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <table className="w-full text-left border-collapse">
+    <div className="w-full min-w-0">
+      <div className="space-y-3 md:hidden">
+        {loading ? (
+          <div className="rounded-2xl border border-slate-200 bg-white px-4 py-8 text-center text-xs text-slate-400 shadow-sm">
+            Loading transactions...
+          </div>
+        ) : txns.length === 0 ? (
+          <div className="rounded-2xl border border-slate-200 bg-white px-4 py-8 text-center text-xs text-slate-400 shadow-sm">
+            No transactions found. Complete a payment to see it here!
+          </div>
+        ) : (
+          txns.map((transaction) => (
+            <article key={transaction._id || transaction.transactionId} className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Transaction ID</p>
+                <p className="break-all font-mono text-xs font-bold text-slate-600">{transaction.transactionId || "N/A"}</p>
+              </div>
+              <div className="mt-3 min-w-0 border-t border-slate-100 pt-3">
+                <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Property</p>
+                <p className="break-words text-sm font-bold text-slate-800">{transaction.propertyName || "Property"}</p>
+              </div>
+              <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3">
+                <div className="min-w-0">
+                  <dt className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Tenant</dt>
+                  <dd className="break-words text-xs font-semibold text-slate-700">{transaction.tenantName || "N/A"}</dd>
+                </div>
+                <div className="min-w-0">
+                  <dt className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Owner</dt>
+                  <dd className="break-words text-xs font-semibold text-slate-700">{transaction.ownerName || "N/A"}</dd>
+                </div>
+                <div className="col-span-2">
+                  <dt className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Amount</dt>
+                  <dd className="text-sm font-black text-emerald-600">৳{transaction.amount ?? 0}</dd>
+                </div>
+              </dl>
+            </article>
+          ))
+        )}
+      </div>
+
+      <div className="responsive-scrollbar hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm md:block" role="region" aria-label="Transactions table" tabIndex={0}>
+      <table className="w-full min-w-[720px] text-left border-collapse">
         <thead>
           <tr className="bg-slate-50 border-b border-slate-200">
             <th className="font-bold text-xs uppercase text-slate-500 px-6 py-4">Transaction ID</th>
@@ -67,6 +107,7 @@ export default function TransactionsPage() {
           )}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }

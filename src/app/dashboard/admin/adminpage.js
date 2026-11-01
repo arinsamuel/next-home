@@ -86,7 +86,7 @@ export default function AdminOverviewPage({ allusers = [], allproperty = [], all
     };
 
     return (
-        <div className="w-full min-h-screen bg-[#f8fafc] text-slate-800 flex overflow-hidden">
+        <div className="w-full min-w-0 max-w-full min-h-screen bg-[#f8fafc] text-slate-800 flex flex-col md:flex-row overflow-x-hidden">
 
             {/* 🧭 Left-Side Navigation Panel */}
             <aside className="w-64 min-h-screen bg-slate-950 text-white flex flex-col justify-between p-4 flex-shrink-0 border-r border-slate-900 hidden md:flex">
@@ -146,8 +146,32 @@ export default function AdminOverviewPage({ allusers = [], allproperty = [], all
                 </div>
             </aside>
 
+            <nav aria-label="Admin dashboard navigation" className="no-scrollbar md:hidden flex min-w-0 max-w-full gap-2 overflow-x-auto whitespace-nowrap scroll-smooth overscroll-x-contain border-b border-slate-200 bg-white px-4 py-2">
+                {[
+                    ["overview", "Overview"],
+                    ["users", "Users"],
+                    ["properties", "Properties"],
+                    ["bookings", "Bookings"],
+                    ["transactions", "Transactions"],
+                    ["profile", "Profile"],
+                ].map(([tab, label]) => (
+                    <button
+                        key={tab}
+                        onClick={() => setActiveTab(tab)}
+                        aria-current={activeTab === tab ? "page" : undefined}
+                        className={`shrink-0 rounded-lg px-3 py-2 text-xs font-bold transition-colors ${
+                            activeTab === tab
+                                ? "bg-blue-600 text-white"
+                                : "bg-slate-100 text-slate-600"
+                        }`}
+                    >
+                        {label}
+                    </button>
+                ))}
+            </nav>
+
             {/* ─── 🚀 MAIN WORKSPACE CONTENT AREA ─── */}
-            <main className="flex-1 min-h-screen overflow-y-auto p-6 md:p-8 space-y-8">
+            <main className="min-w-0 flex-1 min-h-screen overflow-y-auto p-4 md:p-8 space-y-8">
 
                 <div>
                     <h1 className="text-2xl font-black text-slate-800 tracking-tight capitalize">

@@ -18,9 +18,9 @@ import {
     HiOutlineUserCircle,
     HiOutlineTrash
 } from "react-icons/hi2";
-import Image from "next/image";
 import { data } from "framer-motion/client";
 import { BookedProperty, UnfavoriteProperty } from "@/lib/action/favouriteProperty";
+import PropertyThumbnail from "@/components/shared/PropertyThumbnail";
 
 export default function TenantDashboardMain({ UserBooking, FavoriteProperty }) {
     const [activeTab, setActiveTab] = useState("overview");
@@ -123,7 +123,7 @@ export default function TenantDashboardMain({ UserBooking, FavoriteProperty }) {
     };
 
     return (
-        <div className="w-full min-h-screen bg-[#f8fafc] text-slate-800 flex overflow-x-hidden">
+        <div className="w-full min-h-screen bg-[#f8fafc] text-slate-800 flex flex-col md:flex-row overflow-x-hidden">
 
             {/* 🧭 Left-Side Navigation */}
             <aside className="w-64 min-h-screen bg-slate-950 text-white flex flex-col justify-between p-4 flex-shrink-0 border-r border-slate-900 hidden md:flex">
@@ -196,6 +196,28 @@ export default function TenantDashboardMain({ UserBooking, FavoriteProperty }) {
                 </div>
             </aside>
 
+            <nav aria-label="Tenant dashboard navigation" className="no-scrollbar md:hidden flex min-w-0 max-w-full gap-2 overflow-x-auto whitespace-nowrap scroll-smooth overscroll-x-contain border-b border-slate-200 bg-white px-4 py-2">
+                {[
+                    ["overview", "Overview"],
+                    ["add", "My Bookings"],
+                    ["properties", "Favorites"],
+                    ["profile", "Profile"],
+                ].map(([tab, label]) => (
+                    <button
+                        key={tab}
+                        onClick={() => setActiveTab(tab)}
+                        aria-current={activeTab === tab ? "page" : undefined}
+                        className={`shrink-0 rounded-lg px-3 py-2 text-xs font-bold transition-colors ${
+                            activeTab === tab
+                                ? "bg-blue-600 text-white"
+                                : "bg-slate-100 text-slate-600"
+                        }`}
+                    >
+                        {label}
+                    </button>
+                ))}
+            </nav>
+
             {/* 🚀 Dynamic Right Content Viewport Panel */}
             {activeTab === "overview" && (
                 <div className="w-full bg-[#f8fafc] min-h-screen p-4 md:p-8 space-y-8 overflow-x-hidden">
@@ -257,8 +279,35 @@ export default function TenantDashboardMain({ UserBooking, FavoriteProperty }) {
                             </button>
                         </div>
 
-                        <div className="bg-white border border-slate-200/60 rounded-2xl overflow-hidden shadow-sm">
-                            <table className="w-full text-left border-collapse">
+                        <div className="space-y-3 md:hidden">
+                            {recentBookings.map((item) => (
+                                <article key={item.id} className="rounded-2xl border border-slate-200/60 bg-white p-4 shadow-sm">
+                                    <div className="flex min-w-0 items-start gap-3">
+                                        <PropertyThumbnail src={item.image} alt={item.property} className="h-12 w-12 shrink-0 rounded-xl border border-slate-100" />
+                                        <div className="min-w-0 flex-1">
+                                            <h3 className="break-words text-sm font-bold text-slate-800">{item.property || "Unnamed property"}</h3>
+                                            <p className="break-words text-xs text-slate-400">{item.location || "No location"}</p>
+                                        </div>
+                                        <Chip className="shrink-0 font-bold text-white text-[10px]" color={item.status === "accepted" ? "success" : "danger"} variant="primary">
+                                            {item.status || "pending"}
+                                        </Chip>
+                                    </div>
+                                    <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3">
+                                        <div>
+                                            <dt className="text-[10px] font-bold uppercase text-slate-400">Booking Date</dt>
+                                            <dd className="break-words text-xs font-semibold text-slate-700">{item.date || "N/A"}</dd>
+                                        </div>
+                                        <div>
+                                            <dt className="text-[10px] font-bold uppercase text-slate-400">Rent Rate</dt>
+                                            <dd className="break-words text-xs font-bold text-slate-800">{item.rent ?? "N/A"}</dd>
+                                        </div>
+                                    </dl>
+                                </article>
+                            ))}
+                        </div>
+
+                        <div className="responsive-scrollbar hidden bg-white border border-slate-200/60 rounded-2xl overflow-x-auto shadow-sm md:block" role="region" aria-label="Recent booking activity table" tabIndex={0}>
+                            <table className="w-full min-w-[640px] text-left border-collapse">
                                 <thead>
                                     <tr className="bg-slate-50 border-b border-slate-200/60">
                                         <th className="p-4 text-xs font-bold text-slate-500 uppercase">Property</th>
@@ -272,7 +321,7 @@ export default function TenantDashboardMain({ UserBooking, FavoriteProperty }) {
                                         <tr key={item.id} className="border-b border-slate-100 last:border-0 hover:bg-slate-50/50 transition-all">
                                             <td className="p-4">
                                                 <div className="flex items-center gap-3">
-                                                    <Image width={50} height={50} src={item.image} alt={item.property} className="w-10 h-10 rounded-xl object-cover border border-slate-100" />
+                                                    <PropertyThumbnail src={item.image} alt={item.property} className="h-10 w-10 shrink-0 rounded-xl border border-slate-100" />
                                                     <div className="flex flex-col">
                                                         <span className="text-sm font-bold text-slate-800 tracking-tight">{item.property}</span>
                                                         <span className="text-xs text-slate-400 font-medium">{item.location}</span>
@@ -302,8 +351,43 @@ export default function TenantDashboardMain({ UserBooking, FavoriteProperty }) {
                         <h1 className="text-2xl font-black text-slate-900 tracking-tight">My Bookings</h1>
                         <p className="text-xs text-slate-500 font-medium">Track your property reservation cycles and checkout pipelines.</p>
                     </div>
-                    <div className="bg-white border border-slate-200/60 rounded-2xl overflow-hidden shadow-sm">
-                        <table className="w-full text-left border-collapse">
+                    <div className="space-y-3 md:hidden">
+                        {recentBookings.map((item) => (
+                            <article key={item.id} className="rounded-2xl border border-slate-200/60 bg-white p-4 shadow-sm">
+                                <div className="flex min-w-0 items-start gap-3">
+                                    <PropertyThumbnail src={item.image} alt={item.property} className="h-12 w-12 shrink-0 rounded-xl" />
+                                    <div className="min-w-0 flex-1">
+                                        <h3 className="break-words text-sm font-bold text-slate-800">{item.property || "Unnamed property"}</h3>
+                                        <p className="break-words text-xs text-slate-400">{item.location || "No location"}</p>
+                                    </div>
+                                    <button onClick={() => handleDeleteBookedProperty(item.propertyId)} className="shrink-0 rounded-xl p-2 text-rose-500 hover:bg-rose-50 transition-all" aria-label="Remove booking">
+                                        <HiOutlineTrash className="h-4 w-4" />
+                                    </button>
+                                </div>
+                                <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3">
+                                    <div>
+                                        <dt className="text-[10px] font-bold uppercase text-slate-400">Booking Date</dt>
+                                        <dd className="break-words text-xs font-semibold text-slate-700">{item.date || "N/A"}</dd>
+                                    </div>
+                                    <div>
+                                        <dt className="text-[10px] font-bold uppercase text-slate-400">Amount Paid</dt>
+                                        <dd className="break-words text-xs font-bold text-slate-800">{item.rent ?? "N/A"}</dd>
+                                    </div>
+                                    <div>
+                                        <dt className="text-[10px] font-bold uppercase text-slate-400">Payment</dt>
+                                        <dd className="text-xs font-semibold text-slate-700">{item.paymentStatus || "pending"}</dd>
+                                    </div>
+                                    <div>
+                                        <dt className="text-[10px] font-bold uppercase text-slate-400">Booking Status</dt>
+                                        <dd className="text-xs font-semibold text-slate-700">{item.status || "pending"}</dd>
+                                    </div>
+                                </dl>
+                            </article>
+                        ))}
+                    </div>
+
+                    <div className="responsive-scrollbar hidden bg-white border border-slate-200/60 rounded-2xl overflow-x-auto shadow-sm md:block" role="region" aria-label="My bookings table" tabIndex={0}>
+                        <table className="w-full min-w-[760px] text-left border-collapse">
                             <thead>
                                 <tr className="bg-slate-50 border-b border-slate-200/60">
                                     <th className="p-4 text-xs font-bold text-slate-500 uppercase">Property Name</th>
@@ -319,7 +403,7 @@ export default function TenantDashboardMain({ UserBooking, FavoriteProperty }) {
                                     <tr key={item.id} className="border-b border-slate-100 last:border-0 hover:bg-slate-50/50 transition-all">
                                         <td className="p-4">
                                             <div className="flex items-center gap-3">
-                                                <Image width={50} height={50} src={item.image} alt={item.property} className="w-10 h-10 rounded-xl object-cover" />
+                                                <PropertyThumbnail src={item.image} alt={item.property} className="h-10 w-10 shrink-0 rounded-xl" />
                                                 <div>
                                                     <p className="text-sm font-bold text-slate-800">{item.property}</p>
                                                     <p className="text-[11px] text-slate-400 font-medium">{item.location}</p>
@@ -358,8 +442,26 @@ export default function TenantDashboardMain({ UserBooking, FavoriteProperty }) {
                         <h1 className="text-2xl font-black text-slate-900 tracking-tight">Saved Favorites</h1>
                         <p className="text-xs text-slate-500 font-medium">Manage the real-estate listings you saved for later.</p>
                     </div>
-                    <div className="bg-white border border-slate-200/60 rounded-2xl overflow-hidden shadow-sm">
-                        <table className="w-full text-left border-collapse">
+                    <div className="space-y-3 md:hidden">
+                        {favoriteItems.map((item) => (
+                            <article key={item.id} className="rounded-2xl border border-slate-200/60 bg-white p-4 shadow-sm">
+                                <div className="flex min-w-0 items-center gap-3">
+                                    <PropertyThumbnail src={item.image} alt={item.property} className="h-12 w-12 shrink-0 rounded-xl" />
+                                    <div className="min-w-0 flex-1">
+                                        <h3 className="break-words text-sm font-bold text-slate-800">{item.property || "Unnamed property"}</h3>
+                                        <p className="break-words text-xs text-slate-400">{item.location || "No location"}</p>
+                                        <p className="mt-1 text-xs font-bold text-slate-700">{item.rent ?? "N/A"}</p>
+                                    </div>
+                                    <button onClick={() => handledelete(item.propertyId)} className="shrink-0 rounded-xl p-2 text-rose-500 hover:bg-rose-50 transition-all" aria-label="Remove favorite">
+                                        <HiOutlineTrash className="h-4 w-4" />
+                                    </button>
+                                </div>
+                            </article>
+                        ))}
+                    </div>
+
+                    <div className="responsive-scrollbar hidden bg-white border border-slate-200/60 rounded-2xl overflow-x-auto shadow-sm md:block" role="region" aria-label="Favorites table" tabIndex={0}>
+                        <table className="w-full min-w-[560px] text-left border-collapse">
                             <thead>
                                 <tr className="bg-slate-50 border-b border-slate-200/60">
                                     <th className="p-4 text-xs font-bold text-slate-500 uppercase">Property Details</th>
@@ -372,7 +474,7 @@ export default function TenantDashboardMain({ UserBooking, FavoriteProperty }) {
                                     <tr key={item.id} className="border-b border-slate-100 last:border-0 hover:bg-slate-50/50 transition-all">
                                         <td className="p-4">
                                             <div className="flex items-center gap-3">
-                                                <Image height={50} width={50} src={item.image} alt={item.property} className="w-12 h-12 rounded-xl object-cover" />
+                                                <PropertyThumbnail src={item.image} alt={item.property} className="h-12 w-12 shrink-0 rounded-xl" />
                                                 <div>
                                                     <p className="text-sm font-bold text-slate-800">{item.property}</p>
                                                     <p className="text-xs text-slate-400 font-medium">{item.location}</p>

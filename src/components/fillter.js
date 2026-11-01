@@ -65,10 +65,10 @@ export default function FilterSection() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
             onSubmit={handleSearchSubmit} 
-            className="w-full bg-white border border-slate-200/80 p-5 rounded-3xl shadow-sm grid grid-cols-1 md:grid-cols-4 gap-4 items-end"
+            className="w-full bg-white border border-slate-200/80 p-5 rounded-3xl shadow-sm flex flex-col md:flex-row gap-4 items-stretch md:items-end"
         >
             {/* Search Location */}
-            <div className="space-y-2">
+            <div className="w-full md:flex-1 min-w-0 space-y-2">
                 <label className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 block pl-1">Search Location</label>
                 <div className="relative">
                     <HiMagnifyingGlass className="absolute left-4 top-3.5 text-slate-400 w-5 h-5" />
@@ -86,7 +86,7 @@ export default function FilterSection() {
             </div>
 
             {/* Property Type */}
-            <div className="space-y-2">
+            <div className="w-full md:flex-1 min-w-0 space-y-2">
                 <label className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 block pl-1">Property Type</label>
                 <div className="relative">
                     <HiOutlineFunnel className="absolute left-4 top-3.5 text-slate-400 w-4 h-4" />
@@ -109,7 +109,7 @@ export default function FilterSection() {
             </div>
 
             {/* Sort By Price */}
-            <div className="space-y-2">
+            <div className="w-full md:flex-1 min-w-0 space-y-2">
                 <label className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 block pl-1">Sort By Price</label>
                 <div className="relative">
                     <HiArrowsUpDown className="absolute left-4 top-3.5 text-slate-400 w-4 h-4" />
@@ -129,7 +129,7 @@ export default function FilterSection() {
             </div>
 
             {/* Submit Button */}
-            <button type="submit" className="w-full cursor-pointer bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm h-12 rounded-2xl shadow-md transition-all uppercase tracking-wider">
+            <button type="submit" className="w-full md:w-auto md:flex-1 cursor-pointer bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm h-12 rounded-2xl shadow-md transition-all uppercase tracking-wider">
                 Apply Filters
             </button>
         </motion.form>

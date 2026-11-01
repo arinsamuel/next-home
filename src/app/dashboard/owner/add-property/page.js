@@ -144,7 +144,7 @@ export default function AddPropertyPage() {
       <div className="w-full max-w-3xl bg-white shadow-lg rounded-xl border border-slate-100 overflow-hidden">
 
         {/* Compact Header Banner */}
-        <div className="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-4 text-white flex justify-between items-center">
+        <div className="bg-gradient-to-r from-blue-600 to-indigo-600 px-4 sm:px-6 py-4 text-white flex justify-between items-center">
           <div>
             <h2 className="text-xl font-bold tracking-tight">Add New Property</h2>
             <p className="text-xs text-blue-100">Fill in the fields to list your property asset.</p>
@@ -155,7 +155,7 @@ export default function AddPropertyPage() {
         </div>
 
         {/* Optimized Form Grid */}
-        <form onSubmit={handleFormSubmit} className="p-6 space-y-5">
+        <form onSubmit={handleFormSubmit} className="p-4 sm:p-6 space-y-5">
 
           {/* Row 1: Title & Location */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -325,7 +325,7 @@ export default function AddPropertyPage() {
           {/* Row 5: Property Image Upload */}
           <div className="space-y-1 text-left">
             <label className="text-xs font-bold text-slate-500 uppercase">Property Image Upload</label>
-            <div className="flex items-center gap-4 border border-dashed border-slate-200 rounded-lg p-3 bg-slate-50/50">
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4 border border-dashed border-slate-200 rounded-lg p-3 bg-slate-50/50">
               <div className="relative flex items-center bg-white border border-slate-200 rounded-md px-3 py-1.5 cursor-pointer shadow-sm hover:bg-slate-50 transition-colors">
                 <HiPhoto className="text-slate-500 mr-2 text-base" />
                 <span className="text-xs font-bold text-slate-600">Choose Image File</span>
@@ -339,7 +339,7 @@ export default function AddPropertyPage() {
               </div>
 
 
-              <div className="flex-1 text-right">
+              <div className="min-w-0 flex-1 text-right">
                 {isImageUploading && (
                   <span className="text-xs font-semibold text-blue-600 animate-pulse">Uploading to ImgBB framework...</span>
                 )}

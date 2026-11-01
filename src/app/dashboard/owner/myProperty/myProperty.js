@@ -1,9 +1,9 @@
 'use client';
-import Image from 'next/image';
 import React, { useEffect, useState } from 'react';
 import { HiPencilSquare, HiTrash, HiHome, HiMapPin, HiCurrencyDollar, HiClock, HiSquare3Stack3D, HiDocumentText, HiPhoto } from 'react-icons/hi2';
 import { FaBed, FaBath } from 'react-icons/fa';
 import { toast } from 'react-hot-toast';
+import PropertyThumbnail from '@/components/shared/PropertyThumbnail';
 
 export default function MyPropertiesPage({ properties: initialProperties }) {
   // 🔄 প্রপস থেকে আসা ডাটাকে লোকাল স্টেটে রাখা হয়েছে যেন UI আপডেট হয়
@@ -121,7 +121,7 @@ export default function MyPropertiesPage({ properties: initialProperties }) {
   };
 
   return (
-    <div className="p-6 w-full mx-auto space-y-6 bg-slate-50/50 min-h-screen relative">
+    <div className="p-4 sm:p-6 w-full mx-auto space-y-6 bg-slate-50/50 min-h-screen relative">
       
       {/* হেডার সেকশন */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -132,9 +132,66 @@ export default function MyPropertiesPage({ properties: initialProperties }) {
       </div>
 
       {/* ─── pure tailwind css table ─── */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+      <div className="w-full max-w-full rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+        <div className="space-y-3 p-3 sm:hidden">
+          {loading ? (
+            <p className="py-8 text-center text-sm font-medium text-slate-500">Loading properties...</p>
+          ) : !properties || properties.length === 0 ? (
+            <p className="py-8 text-center text-sm font-medium text-slate-500">No properties listed yet.</p>
+          ) : (
+            properties.map((item) => (
+              <article key={item._id} className="min-w-0 rounded-xl border border-slate-200 p-3">
+                <div className="flex min-w-0 items-start gap-3">
+                  <PropertyThumbnail
+                    src={item.images}
+                    alt={item.title}
+                    className="h-12 w-12 shrink-0 rounded-lg border border-slate-200/60"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <h2 className="break-words text-sm font-bold capitalize text-slate-800">{item.title}</h2>
+                    <p className="break-words text-xs text-slate-500">{item.location}</p>
+                    <span className={`mt-2 inline-flex items-center rounded-md border px-2 py-1 text-[10px] font-bold uppercase tracking-wider ${
+                      item.status === 'Approved' ? 'bg-emerald-50 border-emerald-100 text-emerald-600' :
+                      item.status === 'Pending' ? 'bg-amber-50 border-amber-100 text-amber-600' :
+                      'bg-rose-50 border-rose-100 text-rose-600'
+                    }`}>
+                      {item.status || 'Pending'}
+                    </span>
+                  </div>
+                </div>
+                <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3">
+                  <div className="min-w-0">
+                    <dt className="text-[10px] font-bold uppercase text-slate-400">Price</dt>
+                    <dd className="break-words text-xs font-bold text-slate-800">৳{Number(item.price).toLocaleString()}</dd>
+                  </div>
+                  <div className="min-w-0">
+                    <dt className="text-[10px] font-bold uppercase text-slate-400">Type</dt>
+                    <dd className="break-words text-xs font-semibold text-slate-700">{item.propertyType}</dd>
+                  </div>
+                </dl>
+                <div className="mt-3 flex justify-end gap-2 border-t border-slate-100 pt-2">
+                  <button
+                    onClick={() => handleEditProperty(item._id, item)}
+                    className="flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold text-blue-600 hover:bg-blue-50"
+                  >
+                    <HiPencilSquare className="h-4 w-4" />
+                    Edit
+                  </button>
+                  <button
+                    onClick={() => handleDeleteProperty(item._id)}
+                    className="flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold text-rose-600 hover:bg-rose-50"
+                  >
+                    <HiTrash className="h-4 w-4" />
+                    Delete
+                  </button>
+                </div>
+              </article>
+            ))
+          )}
+        </div>
+
+        <div className="responsive-scrollbar hidden w-full max-w-full overflow-x-auto rounded-lg sm:block" role="region" aria-label="My properties table" tabIndex={0}>
+          <table className="w-full min-w-[760px] text-left border-collapse">
             <thead>
               <tr className="bg-slate-50 border-b border-slate-200/80">
                 <th className="font-bold text-xs uppercase tracking-wider text-slate-500 px-6 py-4">Title</th>
@@ -165,12 +222,10 @@ export default function MyPropertiesPage({ properties: initialProperties }) {
                     {/* Title Column + Clean Inline Feedback Box */}
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <Image
-                          src={item.images || 'https://i.ibb.co.com/placeholder.png'} 
-                          alt={item.title} 
-                          width={44}
-                          height={44}
-                          className="w-11 h-11 object-cover rounded-xl border border-slate-200/60"
+                        <PropertyThumbnail
+                        src={item.images}
+                        alt={item.title}
+                        className="h-11 w-11 shrink-0 rounded-xl border border-slate-200/60"
                         />
                         <div className="flex flex-col items-start">
                           <div className="font-bold text-slate-800 text-sm capitalize">{item.title}</div>
@@ -237,12 +292,12 @@ export default function MyPropertiesPage({ properties: initialProperties }) {
       {isEditModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 overflow-y-auto">
           <div className="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-3xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50">
-              <h2 className="text-lg font-black text-slate-800">Edit Property Details</h2>
+            <div className="p-4 sm:p-6 border-b border-slate-100 flex justify-between items-center gap-3 bg-slate-50">
+              <h2 className="text-base sm:text-lg font-black text-slate-800">Edit Property Details</h2>
               <button type="button" onClick={() => setIsEditModalOpen(false)} className="text-slate-400 hover:text-slate-600 text-sm font-bold">✕ Close</button>
             </div>
 
-            <form onSubmit={handleFormSubmit} className="p-6 space-y-5">
+            <form onSubmit={handleFormSubmit} className="p-4 sm:p-6 space-y-5">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1 text-left">
                   <label className="text-xs font-bold text-slate-500 uppercase">Property Title</label>
@@ -337,7 +392,7 @@ export default function MyPropertiesPage({ properties: initialProperties }) {
                     {!isImageUploading && formData.images && (
                       <div className="flex items-center justify-end gap-2">
                         <span className="text-xs text-emerald-600 font-bold">✓ Ready</span>
-                        <Image width={50} height={50} src={formData.images} alt="Preview" className="w-8 h-8 rounded object-cover border border-slate-200" />
+                        <PropertyThumbnail src={formData.images} alt="Preview" className="h-8 w-8 shrink-0 rounded border border-slate-200" />
                       </div>
                     )}
                   </div>

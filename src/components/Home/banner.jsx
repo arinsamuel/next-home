@@ -30,7 +30,7 @@ export default function HeroBanner() {
 
 
   return (
-    <div className="relative w-full h-[620px] md:h-[680px] flex items-center justify-center overflow-hidden bg-slate-900">
+    <div className="relative w-full min-h-[620px] md:min-h-[680px] flex items-center justify-center overflow-hidden bg-slate-900">
       
       {/* Background Carousel Wrapper with AnimatePresence Fade Animations */}
       <div className="absolute inset-0 z-0">

@@ -7,11 +7,11 @@ import {
     HiOutlinePhone, HiOutlineEnvelope, HiOutlineUser, HiOutlineCalendar
 } from 'react-icons/hi2';
 import { FaStar, FaRegStar, FaCheckSquare } from 'react-icons/fa';
-import Image from 'next/image';
 import { authClient } from '@/lib/auth-client';
 import { BookingData } from '@/lib/action/Booking';
 import { FavoriteProperty, UnfavoriteProperty } from '@/lib/action/favouriteProperty';
 import { toast } from 'react-hot-toast';
+import PropertyThumbnail from '@/components/shared/PropertyThumbnail';
 
 
 export default function PropertyDetailsPage({ property }) {
@@ -185,18 +185,17 @@ export default function PropertyDetailsPage({ property }) {
 
                 <div className="lg:col-span-2 space-y-8">
          
-                    <div className="relative h-[400px] rounded-3xl overflow-hidden shadow-sm group border border-slate-100">
-                        <Image
-                            src={property.images || "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267"}
+                    <div className="relative">
+                        <PropertyThumbnail
+                            src={property.images}
                             alt={property.title}
-                            fill
-                            className="object-cover"
+                            className="h-64 w-full rounded-3xl border border-slate-100 shadow-sm sm:h-80 lg:h-[400px]"
                             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                         />
                     </div>
 
                  
-                    <div className="bg-white p-6 rounded-3xl border border-slate-200/60 shadow-sm space-y-4">
+                    <div className="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200/60 shadow-sm space-y-4">
                         <div className="flex flex-wrap gap-2">
                             <span className="bg-blue-50 text-blue-600 text-[10px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider border border-blue-100">{property.propertyType}</span>
                             <span className="bg-emerald-50 text-emerald-600 text-[10px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider border border-emerald-100">{property.rentType} Rent</span>
@@ -204,33 +203,33 @@ export default function PropertyDetailsPage({ property }) {
                         <h1 className="text-2xl md:text-3xl font-black text-slate-800 tracking-tight">{property.title}</h1>
                         <div className="flex items-center gap-1.5 text-slate-500 text-sm font-semibold">
                             <HiOutlineMapPin className="w-5 h-5 text-slate-400" />
-                            <span>{property.location}</span>
+                            <span className="min-w-0 break-words">{property.location}</span>
                         </div>
                     </div>
 
                   
-                    <div className="grid grid-cols-3 gap-4 bg-white p-5 rounded-3xl border border-slate-200/60 shadow-sm text-center">
+                    <div className="grid grid-cols-3 gap-2 sm:gap-4 bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/60 shadow-sm text-center">
                         <div>
                             <p className="text-slate-400 text-[10px] font-bold uppercase tracking-wider">Bedrooms</p>
-                            <p className="text-slate-800 font-black text-base mt-0.5">{property.bedrooms} Beds</p>
+                            <p className="text-slate-800 font-black text-sm sm:text-base mt-0.5">{property.bedrooms} Beds</p>
                         </div>
                         <div className="border-x border-slate-100">
                             <p className="text-slate-400 text-[10px] font-bold uppercase tracking-wider">Bathrooms</p>
-                            <p className="text-slate-800 font-black text-base mt-0.5">{property.bathrooms} Baths</p>
+                            <p className="text-slate-800 font-black text-sm sm:text-base mt-0.5">{property.bathrooms} Baths</p>
                         </div>
                         <div>
                             <p className="text-slate-400 text-[10px] font-bold uppercase tracking-wider">Size Space</p>
-                            <p className="text-slate-800 font-black text-base mt-0.5">{property.size} sqft</p>
+                            <p className="text-slate-800 font-black text-sm sm:text-base mt-0.5">{property.size} sqft</p>
                         </div>
                     </div>
 
                    
-                    <div className="bg-white p-6 rounded-3xl border border-slate-200/60 shadow-sm space-y-3">
+                    <div className="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200/60 shadow-sm space-y-3">
                         <h2 className="text-base font-black text-slate-800 uppercase tracking-tight">About This Property</h2>
                         <p className="text-slate-600 text-sm leading-relaxed font-medium">{property.description}</p>
                     </div>
 
-                    <div className="bg-white p-6 rounded-3xl border border-slate-200/60 shadow-sm space-y-4">
+                    <div className="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200/60 shadow-sm space-y-4">
                         <h2 className="text-base font-black text-slate-800 uppercase tracking-tight">Amenities Included</h2>
                         <div className="flex flex-wrap gap-2">
                             {/* 🛠️ VUL FIX 3: direct amenities map na kore fixed array map kora holo */}
@@ -241,7 +240,7 @@ export default function PropertyDetailsPage({ property }) {
                     </div>
 
                 
-                    <div className="bg-white p-6 rounded-3xl border border-slate-200/60 shadow-sm space-y-6">
+                    <div className="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200/60 shadow-sm space-y-6">
                         <h2 className="text-base font-black text-slate-800 uppercase tracking-tight">Ratings & Reviews ({reviews.length})</h2>
 
                         <form onSubmit={handleReviewSubmit} className="space-y-4 bg-slate-50/80 border border-slate-100 p-4 rounded-2xl">
@@ -287,7 +286,7 @@ export default function PropertyDetailsPage({ property }) {
 
                
                 <div className="space-y-6">
-                    <div className="bg-white p-6 rounded-3xl border border-slate-200/60 shadow-sm sticky top-6 space-y-4">
+                    <div className="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200/60 shadow-sm sticky top-6 space-y-4">
                         <div>
                             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block leading-none">Price Rate</span>
                             <p className="text-3xl font-black text-slate-900 mt-1">
@@ -335,7 +334,7 @@ export default function PropertyDetailsPage({ property }) {
                             initial={{ opacity: 0, scale: 0.95, y: 10 }}
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.95, y: 10 }}
-                            className="w-full max-w-md bg-white rounded-3xl shadow-xl p-6 relative border border-slate-100"
+                            className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto bg-white rounded-3xl shadow-xl p-4 sm:p-6 relative border border-slate-100"
                         >
                             <h2 className="text-lg font-black text-slate-800 tracking-tight mb-5">Confirm Rental Booking</h2>
 
@@ -424,7 +423,7 @@ export default function PropertyDetailsPage({ property }) {
                                   
                                     <button
                                         type="submit"
-                                        className="w-50 cursor-pointer bg-slate-950 hover:bg-blue-600 text-white font-bold text-xs h-11 rounded-xl transition-colors shadow-sm"
+                                        className="w-1/2 cursor-pointer bg-slate-950 hover:bg-blue-600 text-white font-bold text-xs h-11 rounded-xl transition-colors shadow-sm"
                                     >
                                         Proceed to Pay
                                     </button>

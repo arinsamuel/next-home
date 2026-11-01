@@ -42,8 +42,8 @@ export default function AllUsersPage({ allusers }) {
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Desktop-Only Table Layout (md and above) */}
-      <div className="hidden md:block bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <table className="w-full text-left border-collapse">
+      <div className="responsive-scrollbar hidden md:block bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto" role="region" aria-label="All users table" tabIndex={0}>
+        <table className="w-full min-w-[640px] text-left border-collapse">
           <thead>
             <tr className="bg-slate-50 border-b border-slate-200">
               <th className="font-bold text-xs uppercase text-slate-500 px-6 py-4">Name</th>

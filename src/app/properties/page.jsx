@@ -39,7 +39,7 @@ const Page = async ({ searchParams }) => {
                         <p className="text-sm font-bold text-slate-400">No approved properties match your criteria.</p>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         {approvedProperties.map((singleProperty) => (
                             <PropertyCard key={singleProperty._id} item={singleProperty} />
                         ))}

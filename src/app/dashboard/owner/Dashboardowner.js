@@ -91,7 +91,7 @@ export default function OwnerDashboardMain({ ownerProperty, BookingData }) {
 
     return (
         // Outer Shell Layout: Flex matrix grouping Aside Navigation and Content Wrapper
-        <div className="w-full min-h-screen bg-[#f8fafc] text-slate-800 flex overflow-x-hidden">
+        <div className="w-full min-h-screen bg-[#f8fafc] text-slate-800 flex flex-col md:flex-row overflow-x-hidden">
 
             {/* 🧭 Left-Side Navigation Guard Module (<aside> implementation matching image_74a79e.png) */}
             <aside className="w-64 min-h-screen bg-slate-950 text-white flex flex-col justify-between p-4 flex-shrink-0 border-r border-slate-900 hidden md:flex">
@@ -177,9 +177,32 @@ export default function OwnerDashboardMain({ ownerProperty, BookingData }) {
                 </div>
             </aside>
 
+            <nav aria-label="Owner dashboard navigation" className="no-scrollbar md:hidden flex min-w-0 max-w-full gap-2 overflow-x-auto whitespace-nowrap scroll-smooth overscroll-x-contain border-b border-slate-200 bg-white px-4 py-2">
+                {[
+                    ["overview", "Overview"],
+                    ["add", "Add Property"],
+                    ["properties", "My Properties"],
+                    ["requests", "Booking Requests"],
+                    ["profile", "Profile"],
+                ].map(([tab, label]) => (
+                    <button
+                        key={tab}
+                        onClick={() => setActiveTab(tab)}
+                        aria-current={activeTab === tab ? "page" : undefined}
+                        className={`shrink-0 rounded-lg px-3 py-2 text-xs font-bold transition-colors ${
+                            activeTab === tab
+                                ? "bg-blue-600 text-white"
+                                : "bg-slate-100 text-slate-600"
+                        }`}
+                    >
+                        {label}
+                    </button>
+                ))}
+            </nav>
+
             {/* 🚀 Dynamic Right Content Viewport Panel */}
             {activeTab === "overview" && (
-                <main className="flex-grow p-4 md:p-8 space-y-8 overflow-y-auto max-h-screen">
+                <main className="min-w-0 flex-grow p-4 md:p-8 space-y-8 overflow-y-auto max-h-screen">
 
                     {/* Header Dynamic Summary Block */}
                     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-slate-200/60">
