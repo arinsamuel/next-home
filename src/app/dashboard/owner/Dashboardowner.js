@@ -18,8 +18,17 @@ import AddPropertyPage from "./add-property/page";
 import ProfilePage from "./profile/page";
 import MyPropertiesPage from "./myProperty/myProperty";
 import BookingRequestPage from "./booking-request/page";
+import { getListData, getListPagination } from "@/lib/api/listResponse";
 
-export default function OwnerDashboardMain({ ownerProperty, BookingData }) {
+export default function OwnerDashboardMain({
+    ownerProperty: ownerPropertyResponse,
+    defaultOwnerProperty,
+    BookingData: bookingResponse,
+}) {
+    const ownerProperty = getListData(ownerPropertyResponse);
+    const ownerPropertiesForDashboard = getListData(defaultOwnerProperty ?? ownerPropertyResponse);
+    const ownerPropertyPagination = getListPagination(ownerPropertyResponse);
+    const BookingData = getListData(bookingResponse);
     console.log("BookingData type:", typeof BookingData, BookingData);
     console.log(ownerProperty, " ownr");
 
@@ -31,11 +40,11 @@ export default function OwnerDashboardMain({ ownerProperty, BookingData }) {
         {
             id: 1,
             title: "Total Earnings",
-            value: Array.isArray(BookingData) && Array.isArray(ownerProperty)
+            value: Array.isArray(BookingData) && Array.isArray(ownerPropertiesForDashboard)
                 ? BookingData
                     .filter(booking =>
                         booking.bookingStatus === "accepted" &&
-                        ownerProperty.some(property => property._id === booking.propertyId)
+                        ownerPropertiesForDashboard.some(property => property._id === booking.propertyId)
                     )
                     .reduce((sum, booking) => sum + Number(booking.price || 0), 0)
                 : 0,
@@ -46,7 +55,7 @@ export default function OwnerDashboardMain({ ownerProperty, BookingData }) {
         {
             id: 2,
             title: "Total Properties",
-            value: ownerProperty.length,
+            value: ownerPropertyPagination?.totalItems ?? ownerProperty.length,
             icon: <HiOutlineHomeModern className="w-6 h-6 text-blue-600" />,
             bg: "bg-blue-50/40 border-blue-100",
             description: "Properties created by you"
@@ -54,10 +63,10 @@ export default function OwnerDashboardMain({ ownerProperty, BookingData }) {
         {
             id: 3,
             title: "Total Bookings",
-            value: Array.isArray(BookingData) && Array.isArray(ownerProperty)
+            value: Array.isArray(BookingData) && Array.isArray(ownerPropertiesForDashboard)
                 ? BookingData.filter(booking =>
                     booking.bookingStatus === "accepted" &&
-                    ownerProperty.some(property => property._id === booking.propertyId)
+                    ownerPropertiesForDashboard.some(property => property._id === booking.propertyId)
                 ).length
                 : 0,
             icon: <HiOutlineCalendarDays className="w-6 h-6 text-purple-600" />,
@@ -72,12 +81,12 @@ export default function OwnerDashboardMain({ ownerProperty, BookingData }) {
     // ডাইনামিক ডেটা ক্যালকুলেশন
     const dynamicChartData = monthsLabels.map((m) => ({ month: m, earnings: 0 }));
 
-  if (Array.isArray(BookingData) && Array.isArray(ownerProperty)) {
+  if (Array.isArray(BookingData) && Array.isArray(ownerPropertiesForDashboard)) {
     BookingData.forEach((booking) => {
         if (
             booking.bookingStatus === "accepted" && 
             booking.createdAt &&
-            ownerProperty.some(property => property._id === booking.propertyId)
+            ownerPropertiesForDashboard.some(property => property._id === booking.propertyId)
         ) {
             const date = new Date(booking.createdAt);
             const monthIndex = date.getMonth(); // ০ (Jan) থেকে ১১ (Dec) পর্যন্ত দেয়
@@ -337,10 +346,13 @@ export default function OwnerDashboardMain({ ownerProperty, BookingData }) {
                 <AddPropertyPage></AddPropertyPage>
             )}
             {activeTab === "properties" && (
-                <MyPropertiesPage properties={ownerProperty}></MyPropertiesPage>
+                <MyPropertiesPage
+                    key={`${ownerPropertyPagination?.currentPage ?? 1}-${ownerPropertyPagination?.limit ?? 10}`}
+                    properties={ownerPropertyResponse}
+                />
             )}
             {activeTab === "requests" && (
-                <BookingRequestPage BookingData={BookingData} ownerProperty={ownerProperty} ></BookingRequestPage>
+                <BookingRequestPage BookingData={BookingData} ownerProperty={ownerPropertiesForDashboard} />
             )}
             {activeTab === "profile" && (
                 <ProfilePage></ProfilePage>

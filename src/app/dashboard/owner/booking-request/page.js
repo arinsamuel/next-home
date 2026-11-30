@@ -1,27 +1,21 @@
 'use client'; // Required if you are using Next.js App Router
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import PropertyThumbnail from '@/components/shared/PropertyThumbnail';
+import { getListData } from '@/lib/api/listResponse';
 
 const BookingRequestPage = ({ ownerProperty, BookingData }) => {
     console.log(BookingData, "yooo");
+    const properties = getListData(ownerProperty);
+    const bookings = getListData(BookingData);
 
     // 1. Create an array of property IDs belonging to the owner
-    const ownerPropertyIds = ownerProperty ? ownerProperty.map(prop => prop._id) : [];
+    const ownerPropertyIds = properties.map(prop => prop._id);
 
     // 2. Filter the booking data to get only the requests for the owner's properties
-    const initialBookings = BookingData
-        ? BookingData.filter(booking => ownerPropertyIds.includes(booking.propertyId))
-        : [];
+    const initialBookings = bookings.filter(booking => ownerPropertyIds.includes(booking.propertyId));
 
     // State to manage filtered booking requests reactively
     const [myBookingRequests, setMyBookingRequests] = useState(initialBookings);
-
-    // Synchronize local state if the parent props (BookingData or ownerProperty) change
-    useEffect(() => {
-        if (BookingData) {
-            setMyBookingRequests(BookingData.filter(booking => ownerPropertyIds.includes(booking.propertyId)));
-        }
-    }, [BookingData, ownerProperty]);
 
     // 3. Function to update booking status (Accept/Reject) via API call
     const handleStatusUpdate = async (bookingId, newStatus) => {

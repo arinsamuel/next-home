@@ -1,30 +1,44 @@
 // Transactions Ledger Component
 'use client';
 import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { getListData, getListPagination, normalizeListParams } from '@/lib/api/listResponse';
+import Pagination from '@/components/shared/Pagination';
 
 export default function TransactionsPage() {
   const [txns, setTxns] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [pagination, setPagination] = useState(null);
+  const [loadedQuery, setLoadedQuery] = useState(null);
+  const searchParams = useSearchParams();
+  const { page, limit } = normalizeListParams(
+    searchParams.get('transactionsPage'),
+    searchParams.get('transactionsLimit')
+  );
+  const requestKey = `${page}-${limit}`;
+  const loading = loadedQuery !== requestKey;
 
   useEffect(() => {
-    // 🔄 এক্সপ্রেস ব্যাকএন্ড থেকে আগের সব ট্রানজেকশন ডেটা লোড করা হচ্ছে
-    fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/transactions`)
+    const controller = new AbortController();
+
+    fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/transactions?page=${page}&limit=${limit}`, {
+      signal: controller.signal,
+    })
       .then((res) => res.json())
       .then((data) => {
-        // যদি ডেটা অ্যারে আকারে আসে তবে সেটে রাখা হচ্ছে
-        if (Array.isArray(data)) {
-          setTxns(data);
-        }
-        setLoading(false);
+        setTxns(getListData(data));
+        setPagination(getListPagination(data));
+        setLoadedQuery(requestKey);
       })
       .catch((err) => {
+        if (err.name === 'AbortError') return;
         console.error("Error loading transactions:", err);
-        setLoading(false);
+        setLoadedQuery(requestKey);
       });
-  }, []);
+    return () => controller.abort();
+  }, [page, limit, requestKey]);
 
   return (
-    <div className="w-full min-w-0">
+    <div className="w-full min-w-0 space-y-4">
       <div className="space-y-3 md:hidden">
         {loading ? (
           <div className="rounded-2xl border border-slate-200 bg-white px-4 py-8 text-center text-xs text-slate-400 shadow-sm">
@@ -108,6 +122,14 @@ export default function TransactionsPage() {
         </tbody>
       </table>
       </div>
+      <Pagination
+        page={pagination?.currentPage ?? page}
+        limit={pagination?.limit ?? limit}
+        totalItems={pagination?.totalItems ?? txns.length}
+        itemLabel="transactions"
+        pageParam="transactionsPage"
+        limitParam="transactionsLimit"
+      />
     </div>
   );
 }

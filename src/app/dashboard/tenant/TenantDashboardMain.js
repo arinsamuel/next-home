@@ -21,8 +21,15 @@ import {
 import { data } from "framer-motion/client";
 import { BookedProperty, UnfavoriteProperty } from "@/lib/action/favouriteProperty";
 import PropertyThumbnail from "@/components/shared/PropertyThumbnail";
+import { getListData, getListPagination } from "@/lib/api/listResponse";
+import Pagination from "@/components/shared/Pagination";
 
-export default function TenantDashboardMain({ UserBooking, FavoriteProperty }) {
+export default function TenantDashboardMain({ UserBooking, FavoriteProperty, SummaryBookings }) {
+    const bookings = getListData(UserBooking);
+    const favorites = getListData(FavoriteProperty);
+    const summaryBookings = getListData(SummaryBookings ?? UserBooking);
+    const bookingsPagination = getListPagination(UserBooking);
+    const favoritesPagination = getListPagination(FavoriteProperty);
     const [activeTab, setActiveTab] = useState("overview");
     const router = useRouter();
     const { data: session, isPending, error } = useSession();
@@ -32,7 +39,7 @@ export default function TenantDashboardMain({ UserBooking, FavoriteProperty }) {
 
 
     // Convert item.price to a number before adding to the sum
-    const totalAmount = UserBooking?.reduce((sum, item) => sum + (Number(item.price) || 0), 0);
+    const totalAmount = summaryBookings.reduce((sum, item) => sum + (Number(item.price) || 0), 0);
     if (isPending) {
         return (
             <div className="w-full min-h-[70vh] flex flex-col items-center justify-center gap-3">
@@ -48,13 +55,13 @@ export default function TenantDashboardMain({ UserBooking, FavoriteProperty }) {
     }
 
     const stats = {
-        totalBookings: UserBooking.length,
-        savedProperties: 8,
+        totalBookings: bookingsPagination?.totalItems ?? bookings.length,
+        savedProperties: favoritesPagination?.totalItems ?? favorites.length,
         totalSpent: `৳ ${totalAmount}`
     };
 
 
-    const recentBookings = UserBooking?.map((item) => ({
+    const recentBookings = bookings.map((item) => ({
         id: item._id,
         propertyId: item.propertyId,
         property: item.propertyName,
@@ -65,10 +72,10 @@ export default function TenantDashboardMain({ UserBooking, FavoriteProperty }) {
         paymentStatus: item.paymentStatus,
         status: item.bookingStatus,
 
-    })) || [];
+    }));
     console.log(recentBookings, "recent booking");
 
-    const favoriteItems = FavoriteProperty?.map((item) => ({
+    const favoriteItems = favorites.map((item) => ({
         id: item._id,
         propertyId: item.propertyId,
         property: item.propertyName,
@@ -77,7 +84,7 @@ export default function TenantDashboardMain({ UserBooking, FavoriteProperty }) {
         rent: item.price,
         date: item.moveInDate,
 
-    })) || [];
+    }));
 
     const handledelete = async (propertyId) => { // 🌟 parameter নাম propertyId করো
         const tenantId = user?._id || user?.id;
@@ -227,7 +234,7 @@ export default function TenantDashboardMain({ UserBooking, FavoriteProperty }) {
                                 Welcome Back, {session.user.name || "Tenant"} 👋
                             </h1>
                             <p className="text-xs md:text-sm text-slate-500 font-medium">
-                                Here's a quick look at your rental activities, active bookings, and saved listings.
+                                Here&apos;s a quick look at your rental activities, active bookings, and saved listings.
                             </p>
                         </div>
                         <button
@@ -252,7 +259,7 @@ export default function TenantDashboardMain({ UserBooking, FavoriteProperty }) {
                         <div className="bg-white border border-slate-200/60 rounded-2xl p-6 flex items-center justify-between shadow-sm">
                             <div className="space-y-1">
                                 <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">Favorites</span>
-                                <p className="text-3xl font-black text-slate-900">{FavoriteProperty.length}</p>
+                                <p className="text-3xl font-black text-slate-900">{stats.savedProperties}</p>
                             </div>
                             <div className="p-4 bg-rose-50 border border-rose-100 rounded-2xl text-rose-500">
                                 <HiOutlineHeart className="w-7 h-7" />
@@ -340,6 +347,14 @@ export default function TenantDashboardMain({ UserBooking, FavoriteProperty }) {
                                 </tbody>
                             </table>
                         </div>
+                        <Pagination
+                            page={bookingsPagination?.currentPage ?? 1}
+                            limit={bookingsPagination?.limit ?? 10}
+                            totalItems={bookingsPagination?.totalItems ?? bookings.length}
+                            itemLabel="bookings"
+                            pageParam="bookingsPage"
+                            limitParam="bookingsLimit"
+                        />
                     </div>
                 </div>
             )}
@@ -432,6 +447,14 @@ export default function TenantDashboardMain({ UserBooking, FavoriteProperty }) {
                             </tbody>
                         </table>
                     </div>
+                    <Pagination
+                        page={bookingsPagination?.currentPage ?? 1}
+                        limit={bookingsPagination?.limit ?? 10}
+                        totalItems={bookingsPagination?.totalItems ?? bookings.length}
+                        itemLabel="bookings"
+                        pageParam="bookingsPage"
+                        limitParam="bookingsLimit"
+                    />
                 </div>
             )}
 
@@ -492,6 +515,14 @@ export default function TenantDashboardMain({ UserBooking, FavoriteProperty }) {
                             </tbody>
                         </table>
                     </div>
+                    <Pagination
+                        page={favoritesPagination?.currentPage ?? 1}
+                        limit={favoritesPagination?.limit ?? 10}
+                        totalItems={favoritesPagination?.totalItems ?? favorites.length}
+                        itemLabel="properties"
+                        pageParam="favoritesPage"
+                        limitParam="favoritesLimit"
+                    />
                 </div>
             )}
 

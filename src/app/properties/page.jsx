@@ -1,7 +1,9 @@
 import React from 'react';
 import { getAllProperty } from '@/lib/api/allProperty';
+import { getListData, getListPagination, normalizeListParams } from '@/lib/api/listResponse';
 import FilterSection from '@/components/fillter';
 import PropertyCard from '@/components/propertiesCard';
+import Pagination from '@/components/shared/Pagination';
 
 const Page = async ({ searchParams }) => {
     // 🔍 URL থেকে কুয়েরি প্যারামিটারগুলো নেওয়া হচ্ছে
@@ -9,12 +11,15 @@ const Page = async ({ searchParams }) => {
     const search = params?.search || '';
     const type = params?.type || '';
     const sort = params?.sort || '';
+    const { page, limit } = normalizeListParams(params?.page, params?.limit);
 
     // 🚀 ব্যাকএন্ড থেকে ডাটা ফেচ করা হচ্ছে
-    const properties = await getAllProperty({ search, type, sort });
+    const response = await getAllProperty({ search, type, sort, page, limit });
+    const properties = getListData(response);
+    const pagination = getListPagination(response);
 
     // শুধুমাত্র "Approved" স্ট্যাটাসের প্রোপার্টি ফিল্টার করা
-    const approvedProperties = properties?.filter(item => item.status === "Approved") || [];
+    const approvedProperties = properties.filter(item => item.status === "Approved");
 
     return (
         <div className="w-full min-h-screen bg-slate-50/50 py-12 px-4 sm:px-6 lg:px-8">
@@ -31,7 +36,10 @@ const Page = async ({ searchParams }) => {
                 </div>
 
                 {/* 🎛️ ফিল্টার, সার্চ ও সর্টিং বার কম্পোনেন্ট */}
-                <FilterSection currentFilters={{ search, type, sort }} />
+                <FilterSection
+                    key={`${search}-${type}-${sort}`}
+                    currentFilters={{ search, type, sort }}
+                />
 
                 {/* 🎯 ৩-কলাম গ্রিড লেআউট */}
                 {approvedProperties.length === 0 ? (
@@ -45,6 +53,13 @@ const Page = async ({ searchParams }) => {
                         ))}
                     </div>
                 )}
+
+                <Pagination
+                    page={pagination?.currentPage ?? page}
+                    limit={pagination?.limit ?? limit}
+                    totalItems={pagination?.totalItems ?? properties.length}
+                    itemLabel="properties"
+                />
 
             </div>
         </div>

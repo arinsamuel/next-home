@@ -1,7 +1,11 @@
 // All Bookings Component
+import { getListData, getListPagination } from "@/lib/api/listResponse";
+import Pagination from "@/components/shared/Pagination";
+
 export default function AllBookingsPage({ allBookingData }) {
   // ডাটাবেজের আসল ডাটা (allBookingData) সেট করা হলো, না থাকলে খালি অ্যারে []
-  const bookings = allBookingData || [];
+  const bookings = getListData(allBookingData);
+  const pagination = getListPagination(allBookingData);
 
   return (
     <div className="w-full min-w-0 space-y-4">
@@ -94,6 +98,14 @@ export default function AllBookingsPage({ allBookingData }) {
         </tbody>
       </table>
       </div>
+      <Pagination
+        page={pagination?.currentPage ?? 1}
+        limit={pagination?.limit ?? 10}
+        totalItems={pagination?.totalItems ?? bookings.length}
+        itemLabel="bookings"
+        pageParam="bookingsPage"
+        limitParam="bookingsLimit"
+      />
     </div>
   );
 }

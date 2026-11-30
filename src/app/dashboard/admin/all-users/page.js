@@ -2,10 +2,14 @@
 
 import { useState } from "react";
 import { toast } from "react-hot-toast";
+import { getListData, getListPagination } from "@/lib/api/listResponse";
+import Pagination from "@/components/shared/Pagination";
 
 // All Users Component
 export default function AllUsersPage({ allusers }) {
-  const [users, setUsers] = useState(allusers || []);
+  const initialUsers = getListData(allusers);
+  const [users, setUsers] = useState(initialUsers);
+  const pagination = getListPagination(allusers);
   const [loadingId, setLoadingId] = useState(null); // Track which user's role is being updated
 
   const handleRoleChange = async (id, newRole) => {
@@ -26,7 +30,9 @@ export default function AllUsersPage({ allusers }) {
 
       if (response.ok && data.success) {
         // Update frontend state on successful backend response
-        setUsers(users.map(u => u._id === id ? { ...u, role: newRole } : u));
+        setUsers(currentUsers =>
+          currentUsers.map(u => u._id === id ? { ...u, role: newRole } : u)
+        );
         toast.success(`Role updated to ${newRole} successfully!`, { id: toastId });
       } else {
         toast.error(data.message || "Failed to update role in database.", { id: toastId });
@@ -118,6 +124,13 @@ export default function AllUsersPage({ allusers }) {
           </div>
         ))}
       </div>
+
+      <Pagination
+        page={pagination?.currentPage ?? 1}
+        limit={pagination?.limit ?? 10}
+        totalItems={pagination?.totalItems ?? users.length}
+        itemLabel="users"
+      />
     </div>
   );
 }

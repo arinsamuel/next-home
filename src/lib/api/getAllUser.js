@@ -1,5 +1,5 @@
-import { protectedFetch, serverFetch } from "../core/server"
+import { protectedFetch } from "../core/server"
 
-export const getAllUsers = ()=>{
-    return protectedFetch("/allusers")
+export const getAllUsers = ({ page = 1, limit = 10 } = {}) => {
+    return protectedFetch(`/allusers?page=${encodeURIComponent(page)}&limit=${encodeURIComponent(limit)}`)
 }

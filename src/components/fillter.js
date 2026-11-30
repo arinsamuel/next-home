@@ -1,30 +1,24 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useState, useEffect } from 'react';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { HiMagnifyingGlass, HiOutlineFunnel, HiArrowsUpDown } from "react-icons/hi2";
 
-export default function FilterSection() {
+export default function FilterSection({ currentFilters = {} }) {
     const router = useRouter();
     const pathname = usePathname();
     const searchParams = useSearchParams();
 
     // ইনপুটগুলোর লোকাল স্টেট
-    const [search, setSearch] = useState(searchParams.get('search') || '');
-    const [type, setType] = useState(searchParams.get('type') || '');
-    const [sort, setSort] = useState(searchParams.get('sort') || '');
-
-    // ইউআরএল চেঞ্জ হলে স্টেট সিঙ্ক রাখার জন্য
-    useEffect(() => {
-        setSearch(searchParams.get('search') || '');
-        setType(searchParams.get('type') || '');
-        setSort(searchParams.get('sort') || '');
-    }, [searchParams]);
+    const [search, setSearch] = useState(currentFilters.search || '');
+    const [type, setType] = useState(currentFilters.type || '');
+    const [sort, setSort] = useState(currentFilters.sort || '');
 
     // 🔄 ইনস্ট্যান্ট ইউআরএল আপডেট ফাংশন (শুধুমাত্র /properties পেজের জন্য)
-    const updateUrlParams = (key, value) => {
+    const updateUrlParams = useCallback((key, value) => {
         if (pathname === '/properties') {
             const params = new URLSearchParams(searchParams.toString());
+            params.delete('page');
             if (value) {
                 params.set(key, value);
             } else {
@@ -32,7 +26,7 @@ export default function FilterSection() {
             }
             router.push(`${pathname}?${params.toString()}`);
         }
-    };
+    }, [pathname, router, searchParams]);
 
     // ⏱️ লোকেশন সার্চের জন্য Debounce ইফেক্ট (টাইপ করা থামানোর ৫০০ms পর ফিল্টার হবে)
     useEffect(() => {
@@ -44,16 +38,20 @@ export default function FilterSection() {
 
             return () => clearTimeout(delayDebounceFn);
         }
-    }, [search, pathname]);
+    }, [search, pathname, searchParams, updateUrlParams]);
 
     // 🚀 মেইন ফর্ম সাবমিট (হোমপেজ থেকে একবারে সব ফিল্টার নিয়ে রিডাইরেক্ট করার জন্য)
     const handleSearchSubmit = (e) => {
         e.preventDefault();
         
-        const params = new URLSearchParams();
+        const params = new URLSearchParams(searchParams.toString());
         if (search) params.set('search', search);
+        else params.delete('search');
         if (type) params.set('type', type);
+        else params.delete('type');
         if (sort) params.set('sort', sort);
+        else params.delete('sort');
+        params.delete('page');
 
         const targetPath = pathname === '/' ? '/properties' : pathname;
         router.push(`${targetPath}?${params.toString()}`);

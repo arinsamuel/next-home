@@ -1,14 +1,17 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { HiPencilSquare, HiTrash, HiHome, HiMapPin, HiCurrencyDollar, HiClock, HiSquare3Stack3D, HiDocumentText, HiPhoto } from 'react-icons/hi2';
 import { FaBed, FaBath } from 'react-icons/fa';
 import { toast } from 'react-hot-toast';
 import PropertyThumbnail from '@/components/shared/PropertyThumbnail';
+import { getListData, getListPagination } from '@/lib/api/listResponse';
+import Pagination from '@/components/shared/Pagination';
 
 export default function MyPropertiesPage({ properties: initialProperties }) {
   // 🔄 প্রপস থেকে আসা ডাটাকে লোকাল স্টেটে রাখা হয়েছে যেন UI আপডেট হয়
-  const [properties, setProperties] = useState(initialProperties || []);
-  const [loading, setLoading] = useState(true);
+  const [properties, setProperties] = useState(getListData(initialProperties));
+  const pagination = getListPagination(initialProperties);
+  const loading = false;
 
   // 🛠️ এডিট মোডাল এবং ফর্মের জন্য নতুন স্টেটসমূহ
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -21,14 +24,6 @@ export default function MyPropertiesPage({ properties: initialProperties }) {
     bedrooms: '', bathrooms: '', size: '', amenities: '', extraFeatures: '',
     images: '', description: '', ownerName: '', ownerEmail: '', ownerPhone: ''
   });
-
-  // ডেটা আপডেট বা লোড হলে স্টেট সেট করার জন্য
-  useEffect(() => {
-    if (initialProperties) {
-      setProperties(initialProperties);
-      setLoading(false);
-    }
-  }, [initialProperties]);
 
   // 📝 ইনপুট চেঞ্জ হ্যান্ডলার
   const handleInputChange = (e) => {
@@ -287,6 +282,15 @@ export default function MyPropertiesPage({ properties: initialProperties }) {
           </table>
         </div>
       </div>
+
+      <Pagination
+        page={pagination?.currentPage ?? 1}
+        limit={pagination?.limit ?? 10}
+        totalItems={pagination?.totalItems ?? properties.length}
+        itemLabel="properties"
+        pageParam="propertiesPage"
+        limitParam="propertiesLimit"
+      />
 
       {/* ─── 🌟 এডিট পপ-আপ ফর্ম (Modal) ─── */}
       {isEditModalOpen && (

@@ -15,13 +15,31 @@ import AllPropertiesPage from './all-properties/page';
 import AllBookingsPage from './all-bookings/page';
 import TransactionsPage from './transactions/page';
 import ProfilePageAdmin from './profile/page';
+import { getListData } from '@/lib/api/listResponse';
 
-export default function AdminOverviewPage({ allusers = [], allproperty = [], allBookingData = [] }) {
+export default function AdminOverviewPage({
+    allusers = [],
+    allproperty = [],
+    allBookingData = [],
+    bookingsForList = allBookingData,
+}) {
+    const users = getListData(allusers);
+    const properties = getListData(allproperty);
+    const bookings = getListData(allBookingData);
+    const totalUsers = Array.isArray(allusers)
+        ? allusers.length
+        : (allusers?.pagination?.totalItems ?? users.length);
+    const totalProperties = Array.isArray(allproperty)
+        ? allproperty.length
+        : (allproperty?.pagination?.totalItems ?? properties.length);
+    const totalBookings = Array.isArray(allBookingData)
+        ? allBookingData.length
+        : (allBookingData?.pagination?.totalItems ?? bookings.length);
     const [stats] = useState({
-        totalUsers: allusers.length,
-        totalOwners: allusers.filter(user => user.role === 'owner').length,
-        totalProperties: allproperty.length,
-        totalBookings: allBookingData.length
+        totalUsers,
+        totalOwners: users.filter(user => user.role === 'owner').length,
+        totalProperties,
+        totalBookings
     });
     
     const [activeTab, setActiveTab] = useState("overview");
@@ -37,7 +55,7 @@ export default function AdminOverviewPage({ allusers = [], allproperty = [], all
             { month: 'Nov', amount: 0 }, { month: 'Dec', amount: 0 },
         ];
 
-        allBookingData.forEach(booking => {
+        bookings.forEach(booking => {
             if (booking.paymentStatus === 'paid' && booking.createdAt) {
                 const date = new Date(booking.createdAt);
                 const monthIndex = date.getMonth(); 
@@ -69,7 +87,7 @@ export default function AdminOverviewPage({ allusers = [], allproperty = [], all
                 height: `${calculatedHeight}%`
             };
         });
-    }, [allBookingData]);
+    }, [bookings]);
 
     // বাম পাশের স্কেলের জন্য টপ ম্যাক্সিমাম ভ্যালু
     const totalMax = useMemo(() => {
@@ -245,9 +263,19 @@ export default function AdminOverviewPage({ allusers = [], allproperty = [], all
                     </>
                 )}
 
-                {activeTab === "users" && <AllUsersPage allusers={allusers} />}
-                {activeTab === "properties" && <AllPropertiesPage allproperty={allproperty} />}
-                {activeTab === "bookings" && <AllBookingsPage allBookingData={allBookingData} />}
+                {activeTab === "users" && (
+                    <AllUsersPage
+                        key={`${allusers?.pagination?.currentPage || 1}-${allusers?.pagination?.limit || 10}`}
+                        allusers={allusers}
+                    />
+                )}
+                {activeTab === "properties" && (
+                    <AllPropertiesPage
+                        key={`${allproperty?.pagination?.currentPage || 1}-${allproperty?.pagination?.limit || 10}`}
+                        allproperty={allproperty}
+                    />
+                )}
+                {activeTab === "bookings" && <AllBookingsPage allBookingData={bookingsForList} />}
                 {activeTab === "transactions" && <TransactionsPage />}
                 {activeTab === "profile" && <ProfilePageAdmin />}
 

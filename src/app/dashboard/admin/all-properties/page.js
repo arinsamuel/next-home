@@ -3,10 +3,13 @@
 import { authHeader } from "@/lib/core/server";
 import { useState } from "react";
 import { HiChatBubbleLeftEllipsis } from "react-icons/hi2";
+import { getListData, getListPagination } from "@/lib/api/listResponse";
+import Pagination from "@/components/shared/Pagination";
 
 // All Properties Component (With Challenge Rejection Modal)
 export default function AllPropertiesPage({ allproperty }) {
-  const [properties, setProperties] = useState(allproperty || []);
+  const [properties, setProperties] = useState(getListData(allproperty));
+  const pagination = getListPagination(allproperty);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedId, setSelectedId] = useState(null);
   const [feedback, setFeedback] = useState('');
@@ -133,6 +136,15 @@ export default function AllPropertiesPage({ allproperty }) {
           </tbody>
         </table>
       </div>
+
+      <Pagination
+        page={pagination?.currentPage ?? 1}
+        limit={pagination?.limit ?? 10}
+        totalItems={pagination?.totalItems ?? properties.length}
+        itemLabel="properties"
+        pageParam="propertiesPage"
+        limitParam="propertiesLimit"
+      />
 
       {/* Rejection Modal Component */}
       {isModalOpen && (
